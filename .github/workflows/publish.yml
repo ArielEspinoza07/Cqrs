@@ -1,0 +1,66 @@
+name: CD - Publish NuGet Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Extract version from tag
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore -p:Version=${{ steps.get_version.outputs.VERSION }}
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Pack NuGet packages
+        run: dotnet pack --configuration Release --no-build --output ./nupkgs -p:Version=${{ steps.get_version.outputs.VERSION }}
+
+      - name: Publish to GitHub Packages
+        env:
+          GH_HOST: https://nuget.pkg.github.com
+          GH_USER: ${{ github.repository_owner }}
+        run: dotnet nuget push "./nupkgs/*.nupkg" --source "${GH_HOST}/${GH_USER}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
+
+      - name: NuGet login (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ArielEspinoza
+
+      - name: Publish to NuGet.org
+        env:
+          NUGET_HOST: api.nuget.org
+          NUGET_PATH: v3/index.json
+        run: dotnet nuget push "./nupkgs/*.nupkg" --source "https://${NUGET_HOST}/${NUGET_PATH}" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ./nupkgs/*.nupkg
+            ./nupkgs/*.snupkg

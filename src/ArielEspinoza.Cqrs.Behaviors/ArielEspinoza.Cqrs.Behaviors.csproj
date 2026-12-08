@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>ArielEspinoza.Cqrs.Behaviors</PackageId>
+    <Description>Pipeline behaviors and decorators for cross-cutting concerns (logging, validation, transactions) in ArielEspinoza.Cqrs.</Description>
+    <PackageTags>cqrs;behaviors;pipeline;decorator;dotnet</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArielEspinoza.Cqrs\ArielEspinoza.Cqrs.csproj" />
+  </ItemGroup>
+  
+</Project>

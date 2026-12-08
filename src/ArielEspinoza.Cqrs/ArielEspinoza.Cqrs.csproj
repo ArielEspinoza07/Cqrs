@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>ArielEspinoza.Cqrs</PackageId>
+    <Description>Lightweight CQRS abstractions (ICommand, IQuery, handlers) and automatic dependency injection registration integrated with ArielEspinoza.Results.</Description>
+    <PackageTags>cqrs;command;query;results;dotnet</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ArielEspinoza.Results" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+</Project>

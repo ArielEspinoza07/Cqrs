@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArielEspinoza.Cqrs.Behaviors/ArielEspinoza.Cqrs.Behaviors.csproj" />
+    <Project Path="src/ArielEspinoza.Cqrs.Streaming/ArielEspinoza.Cqrs.Streaming.csproj" />
+    <Project Path="src/ArielEspinoza.Cqrs/ArielEspinoza.Cqrs.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArielEspinoza.Cqrs.Tests/ArielEspinoza.Cqrs.Tests.csproj" />
+  </Folder>
+</Solution>
