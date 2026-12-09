@@ -31,17 +31,11 @@ public static class DependencyInjection
         foreach (var implementationType in handlerTypes)
         {
             var matchingInterfaces = implementationType.GetInterfaces()
-                .Where(i => i.IsGenericType && HandlerInterfaces.Contains(i.GetGenericTypeDefinition()))
-                .ToList();
+                .Where(i => i.IsGenericType && HandlerInterfaces.Contains(i.GetGenericTypeDefinition()));
 
-            if (matchingInterfaces.Count > 0)
+            foreach (var serviceType in matchingInterfaces)
             {
-                services.AddScoped(implementationType);
-
-                foreach (var serviceType in matchingInterfaces)
-                {
-                    services.AddScoped(serviceType, sp => sp.GetRequiredService(implementationType));
-                }
+                services.AddScoped(serviceType, implementationType);
             }
         }
 

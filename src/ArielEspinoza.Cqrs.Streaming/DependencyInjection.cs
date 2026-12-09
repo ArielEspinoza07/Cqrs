@@ -28,17 +28,11 @@ public static class DependencyInjection
         foreach (var implementationType in handlerTypes)
         {
             var matchingInterfaces = implementationType.GetInterfaces()
-                .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == StreamHandlerInterface)
-                .ToList();
+                .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == StreamHandlerInterface);
 
-            if (matchingInterfaces.Count > 0)
+            foreach (var serviceType in matchingInterfaces)
             {
-                services.AddScoped(implementationType);
-
-                foreach (var serviceType in matchingInterfaces)
-                {
-                    services.AddScoped(serviceType, sp => sp.GetRequiredService(implementationType));
-                }
+                services.AddScoped(serviceType, implementationType);
             }
         }
 

@@ -77,7 +77,7 @@ public sealed class GetOrderByIdQueryHandler : IQueryHandler<GetOrderByIdQuery, 
 
 ### 2. Register Handlers in `Program.cs`
 
-`AddCqrs` scans the specified assemblies and registers all handlers with a **Scoped** lifetime (both by interface and by concrete type, sharing the same instance per scope).
+`AddCqrs` scans the specified assemblies and registers all handlers with a **Scoped** lifetime.
 
 ```csharp
 using ArielEspinoza.Cqrs;

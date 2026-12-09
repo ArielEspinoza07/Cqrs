@@ -51,7 +51,7 @@ public sealed class AddCqrsTests
     }
 
     [Fact]
-    public void AddCqrs_ShouldShareSameScopedInstance_BetweenInterfaceAndConcreteType()
+    public void AddCqrs_ShouldRegisterInterfaceOnly_AndNotConcreteType()
     {
         var services = new ServiceCollection();
         services.AddCqrs(typeof(AddCqrsTests).Assembly);
@@ -60,9 +60,10 @@ public sealed class AddCqrsTests
         using var scope = provider.CreateScope();
 
         var byInterface = scope.ServiceProvider.GetRequiredService<ICommandHandler<SampleCommand>>();
-        var byConcrete = scope.ServiceProvider.GetRequiredService<SampleCommandHandler>();
 
-        Assert.Same(byInterface, byConcrete);
+        Assert.NotNull(byInterface);
+        Assert.IsType<SampleCommandHandler>(byInterface);
+        Assert.Throws<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<SampleCommandHandler>());
     }
 
     [Fact]
