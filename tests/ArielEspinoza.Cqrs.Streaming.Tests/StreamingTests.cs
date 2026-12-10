@@ -1,10 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 
-using ArielEspinoza.Cqrs.Streaming;
-
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ArielEspinoza.Cqrs.Tests.Streaming;
+namespace ArielEspinoza.Cqrs.Streaming.Tests;
 
 public sealed class StreamingTests
 {

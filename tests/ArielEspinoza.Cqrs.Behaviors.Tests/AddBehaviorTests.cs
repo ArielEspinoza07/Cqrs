@@ -1,8 +1,6 @@
-﻿using ArielEspinoza.Cqrs.Behaviors;
+﻿using Microsoft.Extensions.DependencyInjection;
 
-using Microsoft.Extensions.DependencyInjection;
-
-namespace ArielEspinoza.Cqrs.Tests.Behaviors;
+namespace ArielEspinoza.Cqrs.Behaviors.Tests;
 
 public sealed class AddBehaviorTests
 {

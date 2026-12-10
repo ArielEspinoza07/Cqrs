@@ -1,11 +1,10 @@
 ﻿using System.Windows.Input;
 
-using ArielEspinoza.Cqrs;
 using ArielEspinoza.Results;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ArielEspinoza.Cqrs.Tests.Cqrs;
+namespace ArielEspinoza.Cqrs.Tests;
 
 public sealed class AddCqrsTests
 {

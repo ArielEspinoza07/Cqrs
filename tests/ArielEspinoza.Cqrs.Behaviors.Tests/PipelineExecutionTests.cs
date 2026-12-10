@@ -1,10 +1,8 @@
-﻿using ArielEspinoza.Cqrs;
-using ArielEspinoza.Cqrs.Behaviors;
-using ArielEspinoza.Results;
+﻿using ArielEspinoza.Results;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ArielEspinoza.Cqrs.Tests.Behaviors;
+namespace ArielEspinoza.Cqrs.Behaviors.Tests;
 
 public sealed class PipelineExecutionTests
 {

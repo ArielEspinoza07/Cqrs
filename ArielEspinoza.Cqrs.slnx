@@ -5,6 +5,8 @@
     <Project Path="src/ArielEspinoza.Cqrs/ArielEspinoza.Cqrs.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ArielEspinoza.Cqrs.Behaviors.Tests/ArielEspinoza.Cqrs.Behaviors.Tests.csproj" />
+    <Project Path="tests/ArielEspinoza.Cqrs.Streaming.Tests/ArielEspinoza.Cqrs.Streaming.Tests.csproj" />
     <Project Path="tests/ArielEspinoza.Cqrs.Tests/ArielEspinoza.Cqrs.Tests.csproj" />
   </Folder>
 </Solution>
