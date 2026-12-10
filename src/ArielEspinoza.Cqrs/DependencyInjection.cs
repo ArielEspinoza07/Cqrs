@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ArielEspinoza.Cqrs;
 
+/// <summary>Registers CQRS handlers in an <see cref="IServiceCollection"/>.</summary>
 public static class DependencyInjection
 {
     private static readonly Type[] HandlerInterfaces =
@@ -13,6 +14,17 @@ public static class DependencyInjection
         typeof(IQueryHandler<,>)
     ];
 
+    /// <summary>
+    /// Scans <paramref name="assemblies"/> for concrete, non-generic classes implementing
+    /// <see cref="ICommandHandler{TCommand}"/>, <see cref="ICommandHandler{TCommand, TResponse}"/> or
+    /// <see cref="IQueryHandler{TQuery, TResponse}"/>, and registers each with a scoped lifetime under the handler
+    /// interfaces it implements. The concrete types themselves are not registered.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="assemblies">Assemblies to scan; duplicates are ignored.</param>
+    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="assemblies"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="assemblies"/> is empty.</exception>
     public static IServiceCollection AddCqrs(
         this IServiceCollection services,
         params Assembly[] assemblies)

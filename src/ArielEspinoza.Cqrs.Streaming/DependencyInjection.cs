@@ -4,10 +4,21 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ArielEspinoza.Cqrs.Streaming;
 
+/// <summary>Registers stream query handlers in an <see cref="IServiceCollection"/>.</summary>
 public static class DependencyInjection
 {
     private static readonly Type StreamHandlerInterface = typeof(IStreamQueryHandler<,>);
 
+    /// <summary>
+    /// Scans <paramref name="assemblies"/> for concrete, non-generic classes implementing
+    /// <see cref="IStreamQueryHandler{TQuery, TResponse}"/> and registers each with a scoped lifetime under the
+    /// handler interfaces it implements.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="assemblies">Assemblies to scan; duplicates are ignored.</param>
+    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="assemblies"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="assemblies"/> is empty.</exception>
     public static IServiceCollection AddCqrsStreaming(
         this IServiceCollection services,
         params Assembly[] assemblies)

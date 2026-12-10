@@ -2,6 +2,7 @@
 
 namespace ArielEspinoza.Cqrs.Behaviors;
 
+/// <summary>Registers pipeline behaviors and wraps CQRS handlers with them.</summary>
 public static class DependencyInjection
 {
     private static readonly Type[] BehaviorInterfaces = [typeof(IPipelineBehavior<>), typeof(IPipelineBehavior<,>)];
@@ -16,6 +17,24 @@ public static class DependencyInjection
     // Original handler registrations are kept under this key, so the container still creates and disposes them.
     private static readonly object DecoratedHandlerKey = new();
 
+    /// <summary>
+    /// Registers a pipeline behavior with a scoped lifetime. Behaviors run in registration order, the first one
+    /// outermost.
+    /// </summary>
+    /// <remarks>
+    /// Open generic behaviors apply to every matching request and must declare the same generic parameters as the
+    /// interface they implement: <c>Behavior&lt;TRequest&gt; : IPipelineBehavior&lt;TRequest&gt;</c> or
+    /// <c>Behavior&lt;TRequest, TResponse&gt; : IPipelineBehavior&lt;TRequest, TResponse&gt;</c>. Closed types apply
+    /// only to the requests in the interfaces they implement.
+    /// </remarks>
+    /// <param name="services">The service collection.</param>
+    /// <param name="behaviorType">A concrete behavior type, open generic or closed.</param>
+    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="behaviorType"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="behaviorType"/> is abstract, implements no pipeline behavior interface, or is an open generic
+    /// whose generic parameters do not match the interface.
+    /// </exception>
     public static IServiceCollection AddCqrsBehavior(
         this IServiceCollection services,
         Type behaviorType)
@@ -63,6 +82,18 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>
+    /// Wraps every command and query handler registered so far with the registered pipeline behaviors.
+    /// Decorated handlers keep their lifetime and are still created and disposed by the container.
+    /// </summary>
+    /// <remarks>
+    /// Call it after registering handlers (e.g. after <see cref="Cqrs.DependencyInjection.AddCqrs"/>). It can be called
+    /// again after registering more handlers: handlers already wrapped are not wrapped twice.
+    /// </remarks>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No command or query handler is registered.</exception>
     public static IServiceCollection UseCqrsBehaviors(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
