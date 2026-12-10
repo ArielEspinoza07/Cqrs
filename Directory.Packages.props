@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Dependencias de las librerías -->
-    <PackageVersion Include="ArielEspinoza.Results" Version="1.0.1" />
+    <PackageVersion Include="ArielEspinoza.Results" Version="2.0.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
     <!-- Dependencias de Tests -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
