@@ -1,4 +1,11 @@
-name: CD - Publish NuGet Packages
+# Publishes every packable project when a version tag (v1.2.3) is pushed.
+# Setup once per repository:
+#   - nuget.org: add a Trusted Publishing policy for this repository and the workflow file 'publish.yml'.
+#   - GitHub: Settings > Secrets and variables > Actions > Variables: NUGET_USER = your nuget.org username.
+# Release notes: the message of an annotated tag becomes the top of the GitHub release, above the generated
+# notes. Keep Markdown headings with --cleanup=verbatim, otherwise git drops lines starting with '#':
+#   git tag -a v1.2.3 --cleanup=verbatim -F release-notes.md
+name: Publish
 
 on:
   push:
@@ -16,16 +23,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       - name: Extract version from tag
         id: get_version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Restore dependencies
         run: dotnet restore
@@ -40,26 +47,32 @@ jobs:
         run: dotnet pack --configuration Release --no-build --output ./nupkgs -p:Version=${{ steps.get_version.outputs.VERSION }}
 
       - name: Publish to GitHub Packages
-        env:
-          GH_HOST: https://nuget.pkg.github.com
-          GH_USER: ${{ github.repository_owner }}
-        run: dotnet nuget push "./nupkgs/*.nupkg" --source "${GH_HOST}/${GH_USER}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
+        run: dotnet nuget push "./nupkgs/*.nupkg" --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
 
       - name: NuGet login (Trusted Publishing)
-        uses: NuGet/login@v1
         id: nuget-login
+        uses: NuGet/login@v1
         with:
-          user: ArielEspinoza
+          user: ${{ vars.NUGET_USER }}
 
       - name: Publish to NuGet.org
-        env:
-          NUGET_HOST: api.nuget.org
-          NUGET_PATH: v3/index.json
-        run: dotnet nuget push "./nupkgs/*.nupkg" --source "https://${NUGET_HOST}/${NUGET_PATH}" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
+        run: dotnet nuget push "./nupkgs/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Read release notes from the tag
+        run: |
+          # actions/checkout recreates the tag without its annotation; fetch the tag object itself.
+          git fetch --force --depth=1 origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          # Annotated tags carry the notes; a lightweight tag would return the commit message instead.
+          if [ "$(git cat-file -t "$GITHUB_REF_NAME")" = "tag" ]; then
+            git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > release-notes.md
+          else
+            : > release-notes.md
+          fi
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v3
         with:
+          body_path: release-notes.md
           generate_release_notes: true
           files: |
             ./nupkgs/*.nupkg
