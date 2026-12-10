@@ -1,0 +1,29 @@
+<Project>
+  <!-- Nested props stop MSBuild's upward search: import the root file explicitly -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Settings shared by every published package. Version comes from the v* tag (see .github/workflows/publish.yml). -->
+  <PropertyGroup>
+    <!-- Metadatos generales de NuGet -->
+    <Authors>Ariel Espinoza</Authors>
+    <Company>ArielEspinoza</Company>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ArielEspinoza07/Cqrs</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ArielEspinoza07/Cqrs.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Depuración (SourceLink y paquetes de símbolos .snupkg) -->
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
