@@ -1,6 +1,4 @@
-﻿using System.Windows.Input;
-
-using ArielEspinoza.Results;
+﻿using ArielEspinoza.Results;
 
 using Microsoft.Extensions.DependencyInjection;
 
