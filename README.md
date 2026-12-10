@@ -167,6 +167,10 @@ builder.Services.AddCqrsBehavior(typeof(LoggingBehavior<,>));
 builder.Services.UseCqrsBehaviors();
 ```
 
+- `UseCqrsBehaviors()` wraps the handlers registered **before** it is called, and throws if there are none. It is safe to call again after registering more handlers: only the new ones are wrapped.
+- Open generic behaviors must declare the same generic parameters as the interface they implement (`Behavior<TRequest> : IPipelineBehavior<TRequest>` or `Behavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>`). For a behavior that only applies to some requests or responses, register a closed type such as `typeof(AuditBehavior<CreateOrderCommand>)`.
+- Decorated handlers keep their lifetime and are still disposed with their scope.
+
 ## License
 
 This project is licensed under the MIT License.
