@@ -1,9 +1,9 @@
 # ArielEspinoza.Cqrs
 
-[![NuGet Version](https://img.shields.io/nuget/v/ArielEspinoza.Cqrs)](https://nuget.org/packages/ArielEspinoza.Cqrs)
-[![NuGet Downloads](https://img.shields.io/nuget/dt/ArielEspinoza.Cqrs)](https://nuget.org/packages/ArielEspinoza.Cqrs)
-[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://microsoft.com)
-[![License: MIT](https://img.shields.io/badge/License_MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/ArielEspinoza07/Cqrs/actions/workflows/ci.yml/badge.svg)](https://github.com/ArielEspinoza07/Cqrs/actions/workflows/ci.yml)
+[![NuGet Version](https://img.shields.io/nuget/v/ArielEspinoza.Cqrs)](https://www.nuget.org/packages/ArielEspinoza.Cqrs)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/ArielEspinoza.Cqrs)](https://www.nuget.org/packages/ArielEspinoza.Cqrs)
+[![License](https://img.shields.io/github/license/ArielEspinoza07/Cqrs)](https://github.com/ArielEspinoza07/Cqrs/blob/main/LICENSE)
 
 A lightweight, modular CQRS library for .NET seamlessly integrated with `ArielEspinoza.Results`.
 
