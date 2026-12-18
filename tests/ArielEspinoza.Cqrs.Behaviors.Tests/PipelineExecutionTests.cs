@@ -147,4 +147,26 @@ public sealed class PipelineExecutionTests
         Assert.Equal("Done", result.Value);
         Assert.Equal(["Outer:Before", "QueryHandler", "Outer:After"], log);
     }
+
+    [Fact]
+    public async Task AddCqrs_WhenScannedAgainAfterUseCqrsBehaviors_ShouldKeepTheDecoratedHandler()
+    {
+        var services = new ServiceCollection();
+        services.AddCqrs(typeof(PipelineExecutionTests).Assembly);
+        services.AddCqrsBehavior(typeof(FirstCommandBehavior<>));
+        services.UseCqrsBehaviors();
+
+        services.AddCqrs(typeof(PipelineExecutionTests).Assembly);
+
+        await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var handler = scope.ServiceProvider.GetRequiredService<ICommandHandler<TrackedCommand>>();
+        var log = new List<string>();
+
+        var result = await handler.HandleAsync(new TrackedCommand(log), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(["First:Before", "CommandHandler", "First:After"], log);
+    }
 }

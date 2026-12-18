@@ -1,4 +1,7 @@
-﻿using ArielEspinoza.Results;
+﻿using System.Reflection;
+using System.Reflection.Emit;
+
+using ArielEspinoza.Results;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -85,5 +88,65 @@ public sealed class AddCqrsTests
         }
 
         Assert.NotSame(handler1, handler2);
+    }
+
+    [Fact]
+    public void AddCqrs_WhenScannedTwice_ShouldRegisterEachHandlerOnce()
+    {
+        var services = new ServiceCollection();
+
+        services.AddCqrs(typeof(AddCqrsTests).Assembly);
+        services.AddCqrs(typeof(AddCqrsTests).Assembly);
+
+        Assert.Single(services, d => d.ServiceType == typeof(ICommandHandler<SampleCommand>));
+    }
+
+    [Fact]
+    public void AddCqrs_WhenCommandAlreadyHasAnotherHandler_ShouldThrowInvalidOperationException()
+    {
+        var services = new ServiceCollection();
+        var otherHandler = EmitHandler(typeof(ICommandHandler<SampleCommand>));
+        services.AddScoped(typeof(ICommandHandler<SampleCommand>), otherHandler);
+
+        var exception = Assert.Throws<InvalidOperationException>(() => services.AddCqrs(typeof(AddCqrsTests).Assembly));
+
+        Assert.Equal(
+            $"'{nameof(SampleCommand)}' already has a handler, '{otherHandler.Name}'; found another, "
+            + $"'{nameof(SampleCommandHandler)}'. A command or query has exactly one handler.",
+            exception.Message);
+    }
+
+    [Fact]
+    public void AddCqrs_WhenCommandAlreadyHasAFactoryRegistration_ShouldThrowInvalidOperationException()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<ICommandHandler<SampleCommand>>(_ => new SampleCommandHandler());
+
+        var exception = Assert.Throws<InvalidOperationException>(() => services.AddCqrs(typeof(AddCqrsTests).Assembly));
+
+        Assert.Contains("'a factory or instance registration'", exception.Message);
+    }
+
+    // A second handler outside the test assembly: one inside it would make every scan of the assembly throw.
+    private static Type EmitHandler(Type handlerInterface)
+    {
+        var module = AssemblyBuilder
+            .DefineDynamicAssembly(new AssemblyName("DynamicHandlers"), AssemblyBuilderAccess.Run)
+            .DefineDynamicModule("DynamicHandlers");
+        var type = module.DefineType("OtherHandler", TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.Class);
+        type.AddInterfaceImplementation(handlerInterface);
+
+        var method = handlerInterface.GetMethod("HandleAsync")!;
+        var implementation = type.DefineMethod(
+            method.Name,
+            MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.HideBySig | MethodAttributes.NewSlot,
+            method.ReturnType,
+            method.GetParameters().Select(p => p.ParameterType).ToArray());
+        var il = implementation.GetILGenerator();
+        il.Emit(OpCodes.Ldnull);
+        il.Emit(OpCodes.Ret);
+        type.DefineMethodOverride(implementation, method);
+
+        return type.CreateType();
     }
 }

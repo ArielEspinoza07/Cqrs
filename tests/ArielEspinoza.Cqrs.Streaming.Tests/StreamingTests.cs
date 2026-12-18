@@ -32,6 +32,32 @@ public sealed class StreamingTests
     }
 
     [Fact]
+    public void AddCqrsStreaming_WhenScannedTwice_ShouldRegisterEachHandlerOnce()
+    {
+        var services = new ServiceCollection();
+
+        services.AddCqrsStreaming(typeof(StreamingTests).Assembly);
+        services.AddCqrsStreaming(typeof(StreamingTests).Assembly);
+
+        Assert.Single(services, d => d.ServiceType == typeof(IStreamQueryHandler<SequenceStreamQuery, int>));
+    }
+
+    [Fact]
+    public void AddCqrsStreaming_WhenQueryAlreadyHasAnotherHandler_ShouldThrowInvalidOperationException()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<IStreamQueryHandler<SequenceStreamQuery, int>>(_ => new SequenceStreamQueryHandler());
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => services.AddCqrsStreaming(typeof(StreamingTests).Assembly));
+
+        Assert.Equal(
+            $"'{nameof(SequenceStreamQuery)}' already has a handler, 'a factory or instance registration'; found another, "
+            + $"'{nameof(SequenceStreamQueryHandler)}'. A stream query has exactly one handler.",
+            exception.Message);
+    }
+
+    [Fact]
     public async Task AddCqrsStreaming_ShouldRegisterAndStreamAllItems()
     {
         var services = new ServiceCollection();

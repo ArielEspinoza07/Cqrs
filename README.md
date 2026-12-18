@@ -85,6 +85,11 @@ using ArielEspinoza.Cqrs;
 builder.Services.AddCqrs(typeof(Program).Assembly);
 ```
 
+A command or query has exactly one handler. Scanning an assembly again is safe: handlers already registered, also
+those decorated by `UseCqrsBehaviors()`, are skipped. A second handler class for the same command or query throws an
+`InvalidOperationException` that names both, instead of silently replacing the first one. To replace a handler in
+tests, call `AddCqrs` first and then `services.Replace(...)`.
+
 ---
 
 ## Streaming Queries (`ArielEspinoza.Cqrs.Streaming`)
@@ -119,6 +124,9 @@ using ArielEspinoza.Cqrs.Streaming;
 
 builder.Services.AddCqrsStreaming(typeof(Program).Assembly);
 ```
+
+As with `AddCqrs`, each stream query has exactly one handler: scanning again is safe, and a second handler class
+throws.
 
 ---
 
